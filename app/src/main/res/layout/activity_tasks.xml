@@ -92,7 +92,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/row_item_margin_horizontal"
-            app:singleLine="true">
+            app:singleLine="false">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/sort_priority"

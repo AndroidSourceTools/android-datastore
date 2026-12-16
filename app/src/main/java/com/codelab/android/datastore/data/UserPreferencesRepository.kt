@@ -49,20 +49,29 @@ class UserPreferencesRepository private constructor(context: Context) {
     private val sortOrder: SortOrder
         get() {
             val order = sharedPreferences.getString(SORT_ORDER_KEY, SortOrder.NONE.name)
-            return SortOrder.valueOf(order ?: SortOrder.NONE.name)
+            return try {
+                SortOrder.valueOf(order ?: SortOrder.NONE.name)
+            } catch (_: IllegalArgumentException) {
+                SortOrder.NONE
+            }
         }
 
+    @Synchronized
     fun enableSortByDeadline(enable: Boolean) {
         val currentOrder = sortOrderFlow.value
         val newSortOrder =
             if (enable) {
-                if (currentOrder == SortOrder.BY_PRIORITY) {
+                if (currentOrder == SortOrder.BY_PRIORITY ||
+                    currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY
+                ) {
                     SortOrder.BY_DEADLINE_AND_PRIORITY
                 } else {
                     SortOrder.BY_DEADLINE
                 }
             } else {
-                if (currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY) {
+                if (currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY ||
+                    currentOrder == SortOrder.BY_PRIORITY
+                ) {
                     SortOrder.BY_PRIORITY
                 } else {
                     SortOrder.NONE
@@ -72,17 +81,22 @@ class UserPreferencesRepository private constructor(context: Context) {
         _sortOrderFlow.value = newSortOrder
     }
 
+    @Synchronized
     fun enableSortByPriority(enable: Boolean) {
         val currentOrder = sortOrderFlow.value
         val newSortOrder =
             if (enable) {
-                if (currentOrder == SortOrder.BY_DEADLINE) {
+                if (currentOrder == SortOrder.BY_DEADLINE ||
+                    currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY
+                ) {
                     SortOrder.BY_DEADLINE_AND_PRIORITY
                 } else {
                     SortOrder.BY_PRIORITY
                 }
             } else {
-                if (currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY) {
+                if (currentOrder == SortOrder.BY_DEADLINE_AND_PRIORITY ||
+                    currentOrder == SortOrder.BY_DEADLINE
+                ) {
                     SortOrder.BY_DEADLINE
                 } else {
                     SortOrder.NONE
